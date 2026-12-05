@@ -389,7 +389,7 @@ function AddBikeModelFormComponent() {
                 <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                                     {fieldsToRender.map(fieldName => {
                         const label = name === 'Cassette' && fieldName === 'size'
-                            ? 'Teeth'
+                            ? 'Speeds'
                             : fieldName.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
 
                         return (
@@ -400,7 +400,7 @@ function AddBikeModelFormComponent() {
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>{label}</FormLabel>
-                                        <FormControl><Input placeholder={`Enter ${label.toLowerCase()}`} {...field} value={field.value || ''} /></FormControl>
+                                        <FormControl><Input placeholder={label === 'Speeds' ? 'e.g. 12 (put the range, like 10-51T, in Model)' : `Enter ${label.toLowerCase()}`} {...field} value={field.value || ''} /></FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )}

@@ -76,7 +76,7 @@ export async function POST(request: Request) {
   const parts = bike.components.map((c) => ({ ...toFormComponent(c), confidence: c.confidence, sourceText: c.sourceText }));
   let matches: Awaited<ReturnType<typeof matchCatalogParts>> = parts.map(() => null);
   try {
-    matches = await matchCatalogParts(supabase, parts.map((p) => ({ slot: p.name, brand: p.brand, series: p.series, model: p.model, system: p.system })));
+    matches = await matchCatalogParts(supabase, parts.map((p) => ({ slot: p.name, brand: p.brand, series: p.series, model: p.model, size: p.size, system: p.system })));
   } catch (error) {
     console.error('[bike-import] catalog matching failed', error);
   }

@@ -4,6 +4,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { MasterComponent } from '@/lib/types';
 import { createComponentSlug } from '@/lib/master-component-utils';
+import { normalizeCassettePart } from '@/lib/cassette';
 import { verifyUserToken } from '@/lib/server-auth';
 import { FEW_PARTS_THRESHOLD, findMissingParts, isBikeType, loadCatalogParts, loadGarageParts, type MissingPart } from '@/lib/incomplete-bikes';
 
@@ -114,6 +115,13 @@ export async function replaceUserComponentAction({
             });
         }
 
+        // A hand-typed cassette follows the convention: size = speed count, range in the model.
+        if (manualNewComponentData) {
+            const { data: old } = await supabase.from('components').select('name').eq('id', userComponentIdToReplace).maybeSingle();
+            const fixed = normalizeCassettePart({ name: old?.name ?? null, ...manualNewComponentData });
+            manualNewComponentData = { ...manualNewComponentData, model: fixed.model ?? undefined, size: fixed.size ?? undefined };
+        }
+
         // All steps run in one transaction in the database, shared with the
         // shop app: swap the part, archive the old one, log it, and record the
         // replacement data (supabase/migrations/015).
@@ -211,6 +219,12 @@ export async function addUserComponentAction({
     const supabase = getSupabaseClient();
     const { uid: userId } = await verifyUserToken(idToken);
     await assertOwnsEquipment(supabase, equipmentId, userId);
+
+    // A hand-typed cassette follows the convention: size = speed count, range in the model.
+    if (manualNewComponentData) {
+        const fixed = normalizeCassettePart(manualNewComponentData);
+        manualNewComponentData = { ...manualNewComponentData, model: fixed.model ?? undefined, size: fixed.size ?? undefined };
+    }
 
     // Logic to handle manual entry vs. selection from DB
     if (manualNewComponentData && manualNewComponentData.brand) {
