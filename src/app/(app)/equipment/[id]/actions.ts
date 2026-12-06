@@ -4,7 +4,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { MasterComponent } from '@/lib/types';
 import { createComponentSlug } from '@/lib/master-component-utils';
-import { normalizeCassettePart } from '@/lib/cassette';
+import { drivetrainSpeed, normalizeSpeedPart } from '@/lib/drivetrain';
 import { verifyUserToken } from '@/lib/server-auth';
 import { FEW_PARTS_THRESHOLD, findMissingParts, isBikeType, loadCatalogParts, loadGarageParts, type MissingPart } from '@/lib/incomplete-bikes';
 
@@ -64,6 +64,15 @@ async function assertOwnsEquipment(supabase: ReturnType<typeof getSupabaseClient
     if (!data) throw new Error('Equipment not found.');
 }
 
+/** The bike's drivetrain speed from its current parts (null if they don't say). Call after the ownership check. */
+async function bikeSpeed(supabase: ReturnType<typeof getSupabaseClient>, equipmentId: string): Promise<number | null> {
+    const { data: parts } = await supabase.from('components').select('name, size, master_component_id').eq('equipment_id', equipmentId).eq('is_active', true);
+    const ids = [...new Set((parts ?? []).map((p) => p.master_component_id).filter(Boolean))];
+    const { data: cat } = ids.length ? await supabase.from('master_components').select('id, series, model, size').in('id', ids) : { data: [] };
+    const byId = new Map((cat ?? []).map((m) => [m.id, m]));
+    return drivetrainSpeed((parts ?? []).map((p) => { const m = byId.get(p.master_component_id); return { name: p.name, series: m?.series, model: m?.model, size: p.size || m?.size }; }));
+}
+
 // Helper to generate UUIDs for new records
 function generateId(): string {
   return crypto.randomUUID();
@@ -115,10 +124,11 @@ export async function replaceUserComponentAction({
             });
         }
 
-        // A hand-typed cassette follows the convention: size = speed count, range in the model.
+        // A hand-typed drivetrain part follows the convention (src/lib/drivetrain.ts):
+        // size = speed count (else the bike's), the rest in the model.
         if (manualNewComponentData) {
             const { data: old } = await supabase.from('components').select('name').eq('id', userComponentIdToReplace).maybeSingle();
-            const fixed = normalizeCassettePart({ name: old?.name ?? null, ...manualNewComponentData });
+            const fixed = normalizeSpeedPart({ name: old?.name ?? null, ...manualNewComponentData }, await bikeSpeed(supabase, equipmentId));
             manualNewComponentData = { ...manualNewComponentData, model: fixed.model ?? undefined, size: fixed.size ?? undefined };
         }
 
@@ -220,9 +230,9 @@ export async function addUserComponentAction({
     const { uid: userId } = await verifyUserToken(idToken);
     await assertOwnsEquipment(supabase, equipmentId, userId);
 
-    // A hand-typed cassette follows the convention: size = speed count, range in the model.
+    // A hand-typed drivetrain part follows the convention (src/lib/drivetrain.ts).
     if (manualNewComponentData) {
-        const fixed = normalizeCassettePart(manualNewComponentData);
+        const fixed = normalizeSpeedPart(manualNewComponentData, await bikeSpeed(supabase, equipmentId));
         manualNewComponentData = { ...manualNewComponentData, model: fixed.model ?? undefined, size: fixed.size ?? undefined };
     }
 

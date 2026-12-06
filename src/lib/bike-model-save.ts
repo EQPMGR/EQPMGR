@@ -9,7 +9,7 @@ import type { MasterComponent } from '@/lib/types';
 import { createComponentSlug, getCanonicalComponentKey, isSameCatalogPart } from '@/lib/master-component-utils';
 import { matchCatalogParts } from '@/lib/catalog-match';
 import { BIKE_TYPES } from '@/lib/constants';
-import { drivetrainSpeed, normalizeCassettePart } from '@/lib/cassette';
+import { drivetrainSpeed, normalizeSpeedPart } from '@/lib/drivetrain';
 
 /**
  * Convert camelCase to snake_case for database operations
@@ -153,11 +153,11 @@ export async function saveBikeModel(
         const masterComponentsToInsert: Array<{ id: string; data: Record<string, any> }> = [];
         const userComponentRows: Array<{ id: string; data: Record<string, any> }> = [];
 
-        // Cassettes: size = speed count only, gear range in the model (src/lib/cassette.ts).
+        // Cassettes, chains, rear derailleurs, rear shifters: size = speed count only, the rest in the model (src/lib/drivetrain.ts).
         const bikeSpeed = drivetrainSpeed(values.components as any[]);
 
         for (const originalComponent of values.components) {
-            const normalizedComponent = normalizeCassettePart(normalizeComponentPayload(originalComponent as Record<string, any>), bikeSpeed);
+            const normalizedComponent = normalizeSpeedPart(normalizeComponentPayload(originalComponent as Record<string, any>), bikeSpeed);
             const componentToSave: { [key: string]: any } = {};
 
             Object.keys(normalizedComponent).forEach((key: any) => {

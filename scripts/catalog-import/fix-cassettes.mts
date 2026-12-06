@@ -1,7 +1,7 @@
 // One-off cassette fix (2026-12-05). Local, admin only; uses the service-role key.
 //   npx tsx scripts/catalog-import/fix-cassettes.mts            shows the plan, changes nothing
 //   npx tsx scripts/catalog-import/fix-cassettes.mts --apply    backs up every touched row, then applies
-// Convention (src/lib/cassette.ts): a cassette's size is only its speed count
+// Convention (src/lib/drivetrain.ts): a cassette's size is only its speed count
 // ("12-speed", 5-14); the gear range goes in the model ("CS-M6100-12 10-51T").
 // 1. Every catalog cassette is rewritten to that convention. Speeds missing from
 //    the text come from the part code or the bikes it's on (SPEED below).
@@ -24,7 +24,7 @@ for (const line of readFileSync(join(root, '.env.local'), 'utf8').split('\n')) {
 }
 const { createComponentSlug } = await import('../../src/lib/master-component-utils.ts');
 const { ADMIN_ALLOWED_EMAILS } = await import('../../src/lib/admin-access.ts');
-const { normalizeCassettePart, cassetteRange, cassetteSpeed } = await import('../../src/lib/cassette.ts');
+const { normalizeCassettePart, cassetteRange, cassetteSpeed } = await import('../../src/lib/drivetrain.ts');
 const APPLY = process.argv.includes('--apply');
 const s = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
 

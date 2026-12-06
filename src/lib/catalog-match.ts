@@ -3,17 +3,23 @@
 // Per-model lifespan learning (migration 017) depends on one catalog row per
 // real-world part, so this matters for data quality, not just tidiness.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { cassetteRange, cassetteSpeed, isCassette } from '@/lib/cassette';
+import { cassetteRange, isCassette, isSpeedPart, partSpeed } from '@/lib/drivetrain';
 
 export type PartQuery = { slot: string; brand?: string | null; series?: string | null; model?: string | null; size?: string | null; system?: string | null };
 export type CatalogPart = { id: string; name: string; brand: string | null; series: string | null; model: string | null; size?: string | null; system: string | null };
 
-/** Cassettes with a different speed count or gear range are different parts (when both sides say). */
-function cassetteConflict(q: PartQuery, c: CatalogPart): boolean {
+/**
+ * Cassettes, chains, rear derailleurs and rear shifters with a different speed
+ * count are different parts, and so are cassettes with a different gear range
+ * (when both sides say).
+ */
+function speedConflict(q: PartQuery, c: CatalogPart): boolean {
+  if (!isSpeedPart(q.slot) || !isSpeedPart(c.name)) return false;
+  const qs = partSpeed({ name: q.slot, series: q.series, model: q.model, size: q.size }), cs = partSpeed(c);
+  if (qs && cs && qs !== cs) return true;
   if (!isCassette(q.slot) || !isCassette(c.name)) return false;
-  const qs = cassetteSpeed(q.size), cs = cassetteSpeed(c.size);
   const qr = cassetteRange(q.model) ?? cassetteRange(q.size), cr = cassetteRange(c.model) ?? cassetteRange(c.size);
-  return (!!qs && !!cs && qs !== cs) || (!!qr && !!cr && qr !== cr);
+  return !!qr && !!cr && qr !== cr;
 }
 export type CatalogMatch = { part: CatalogPart; score: number; kind: 'exact' | 'likely' };
 
@@ -64,7 +70,7 @@ export function scoreMatch(q: PartQuery, c: CatalogPart): number {
   if (!q.brand || norm(q.brand) !== norm(c.brand)) return 0;
   if (kind(q.slot) !== kind(c.name)) return 0;
   if (seriesConflict(q.series, c.series)) return 0;
-  if (cassetteConflict(q, c)) return 0;
+  if (speedConflict(q, c)) return 0;
 
   const qm = norm(q.model), cm = norm(c.model), qs = norm(q.series), cs = norm(c.series);
   if (qm && cm && qm === cm && (!qs || !cs || qs === cs)) return 100;

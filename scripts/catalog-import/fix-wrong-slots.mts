@@ -23,7 +23,7 @@ for (const line of readFileSync(join(root, '.env.local'), 'utf8').split('\n')) {
 }
 const { createComponentSlug, isSameCatalogPart } = await import('../../src/lib/master-component-utils.ts');
 const { scoreMatch } = await import('../../src/lib/catalog-match.ts');
-const { normalizeCassettePart } = await import('../../src/lib/cassette.ts');
+const { normalizeSpeedPart } = await import('../../src/lib/drivetrain.ts');
 const { ADMIN_ALLOWED_EMAILS } = await import('../../src/lib/admin-access.ts');
 const APPLY = process.argv.includes('--apply');
 const s = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
@@ -97,7 +97,7 @@ for (const row of bmc) {
   const page = checked.get(row.bike_model_id);
   const want = page?.components.find((c: any) => c.name === row.component_name);
   if (!want) { skipped.push(`${bikeLabel(bike)}: ${row.component_name} is on ${m.name} ${label(m)}, and the checked file has no ${row.component_name}`); continue; }
-  const fixed = normalizeCassettePart({ name: want.name, brand: want.brand ?? null, series: want.series ?? null, model: want.model ?? null, size: want.size ?? null, system: row.system ?? want.system ?? m.system });
+  const fixed = normalizeSpeedPart({ name: want.name, brand: want.brand ?? null, series: want.series ?? null, model: want.model ?? null, size: want.size ?? null, system: row.system ?? want.system ?? m.system });
   const { part, how } = findOrCreate(fixed);
   moves.push({ row, to: part.id });
   report.push(`${bikeLabel(bike)} | ${row.component_name}: was ${m.name} ${label(m)}  ->  ${part.name} ${label(part)} (${how})`);
