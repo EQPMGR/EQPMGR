@@ -437,7 +437,7 @@ export class SupabaseDbAdapter implements IDatabase {
       'purchase_date','notes','size','wheelset_id','installed_at_distance','current_distance','expected_replacement_km','is_active','replacement_count','installed_at','replaced_by_user','created_at','updated_at'
     ],
     master_components: [
-      'id','name','brand','series','model','system','size','size_variants','chainring1','chainring2','chainring3','recommended_interval_km','replacement_interval_km','observed_interval_km_avg','observed_interval_km_count','observed_interval_km_median','slug','embedding','created_at','updated_at'
+      'id','name','brand','series','model','system','size','details','size_variants','chainring1','chainring2','chainring3','recommended_interval_km','replacement_interval_km','observed_interval_km_avg','observed_interval_km_count','observed_interval_km_median','slug','embedding','created_at','updated_at'
     ],
     bike_models: [
       'id','brand','model','model_year','type','frame_size','image_url','slug','created_by','created_at','updated_at'

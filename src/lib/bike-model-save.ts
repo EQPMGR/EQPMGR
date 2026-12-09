@@ -9,7 +9,8 @@ import type { MasterComponent } from '@/lib/types';
 import { createComponentSlug, getCanonicalComponentKey, isSameCatalogPart } from '@/lib/master-component-utils';
 import { matchCatalogParts } from '@/lib/catalog-match';
 import { BIKE_TYPES } from '@/lib/constants';
-import { drivetrainSpeed, normalizeSpeedPart } from '@/lib/drivetrain';
+import { drivetrainSpeed } from '@/lib/drivetrain';
+import { bikeContext, normalizePartSize } from '@/lib/part-size';
 
 /**
  * Convert camelCase to snake_case for database operations
@@ -153,11 +154,13 @@ export async function saveBikeModel(
         const masterComponentsToInsert: Array<{ id: string; data: Record<string, any> }> = [];
         const userComponentRows: Array<{ id: string; data: Record<string, any> }> = [];
 
-        // Cassettes, chains, rear derailleurs, rear shifters: size = speed count only, the rest in the model (src/lib/drivetrain.ts).
-        const bikeSpeed = drivetrainSpeed(values.components as any[]);
+        // Size rules (src/lib/part-size.ts, drivetrain.ts): size = the fitting measurement only,
+        // the rest of the size text goes to the catalog part's details. The bike's other parts
+        // fill in what a part leaves out (speed count, wheel size, rotor mount).
+        const bikeCtx = { speed: drivetrainSpeed(values.components as any[]), ...bikeContext(values.components as any[]) };
 
         for (const originalComponent of values.components) {
-            const normalizedComponent = normalizeSpeedPart(normalizeComponentPayload(originalComponent as Record<string, any>), bikeSpeed);
+            const normalizedComponent = normalizePartSize(normalizeComponentPayload(originalComponent as Record<string, any>), bikeCtx);
             const componentToSave: { [key: string]: any } = {};
 
             Object.keys(normalizedComponent).forEach((key: any) => {

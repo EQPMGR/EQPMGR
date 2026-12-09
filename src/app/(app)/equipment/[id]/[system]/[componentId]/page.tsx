@@ -241,6 +241,7 @@ export default function ComponentDetailPage() {
                     <p className="font-medium capitalize">{component.system}</p>
                 </div>
                  {component.size && <div><p className="text-muted-foreground">Size</p><p className="font-medium">{component.size}</p></div>}
+                 {component.details && <div className="md:col-span-2"><p className="text-muted-foreground">Details</p><p className="font-medium">{component.details}</p></div>}
                 <div>
                     <p className="text-muted-foreground">Purchase Date</p>
                     <p className="font-medium">{formatDate(component.purchaseDate, user?.dateFormat)}</p>

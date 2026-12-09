@@ -34,6 +34,7 @@ export interface MasterComponent {
   model?: string;
   system: string;
   size?: string; // For components with a single size, or as a default/base size.
+  details?: string | null; // Everything a spec says beyond the fitting size (casing, TPI, pad compound...). Migration 026.
   sizeVariants?: string; // JSON string for components with size tied to frame, e.g. '{"S": "170mm", "M": "172.5mm"}'
   chainring1?: string;
   chainring2?: string;
