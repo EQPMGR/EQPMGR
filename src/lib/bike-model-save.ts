@@ -170,6 +170,10 @@ export async function saveBikeModel(
                 }
             });
 
+            // Sizes by frame size belong to this bike's row, not the shared catalog part.
+            const sizeVariants = componentToSave.sizeVariants as Record<string, string> | undefined;
+            delete componentToSave.sizeVariants;
+
             if (Object.keys(componentToSave).length <= 2) continue;
             if (!componentToSave.brand && !componentToSave.series && !componentToSave.model && !componentToSave.name) continue;
             if (!componentToSave.system) continue;
@@ -224,17 +228,21 @@ export async function saveBikeModel(
             const bikeModelComponentId = generateId();
             bikeModelComponentRows.push({
                 id: bikeModelComponentId,
-                data: convertKeysToSnakeCase({
-                    bikeModelId,
-                    masterComponentId,
-                    componentName: componentToSave.name,
-                    system: componentToSave.system,
-                    position: componentToSave.name,
-                    size: componentToSave.size,
-                    chainring1: componentToSave.chainring1,
-                    chainring2: componentToSave.chainring2,
-                    chainring3: componentToSave.chainring3,
-                })
+                data: {
+                    ...convertKeysToSnakeCase({
+                        bikeModelId,
+                        masterComponentId,
+                        componentName: componentToSave.name,
+                        system: componentToSave.system,
+                        position: componentToSave.name,
+                        size: componentToSave.size,
+                        chainring1: componentToSave.chainring1,
+                        chainring2: componentToSave.chainring2,
+                        chainring3: componentToSave.chainring3,
+                    }),
+                    // Added after the key conversion, which would lowercase "XL" etc.
+                    size_variants: sizeVariants ?? null,
+                },
             });
 
             if (addToGarage) userComponentRows.push({

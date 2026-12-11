@@ -56,6 +56,8 @@ export interface BikeModelComponent {
   system?: string;
   position?: string;
   size?: string;
+  /** Size by frame size for this bike, e.g. { S: "170mm, 32T", M: "172.5mm, 32T" } (migration 027). */
+  sizeVariants?: Record<string, string> | null;
   chainring1?: string;
   chainring2?: string;
   chainring3?: string;

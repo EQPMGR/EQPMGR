@@ -50,6 +50,7 @@ import { getDb } from '@/backend';
 import type { Equipment } from '@/lib/types';
 import { Separator } from './ui/separator';
 import { BIKE_TYPES } from '@/lib/constants';
+import { frameSizeKey, sortFrameSizes } from '@/lib/frame-sizes';
 
 
 const equipmentFormSchema = z.object({
@@ -190,6 +191,30 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
   const selectedModelId = useWatch({ control: form.control, name: 'bikeIdentifier' });
   const selectedModel = availableModels.find((m) => m.id === selectedModelId);
   const needsBikeType = !!selectedModel && !selectedModel.type;
+
+  // Frame sizes this catalog bike lists for parts that change with size (crank,
+  // bar, stem, seatpost). When it has some, the rider picks from them, so their
+  // parts get the right size.
+  const [frameSizeOptions, setFrameSizeOptions] = useState<string[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    setFrameSizeOptions([]);
+    if (!selectedModelId) return;
+    (async () => {
+      try {
+        const database = await getDb();
+        const snap = await database.getDocs<{ sizeVariants?: Record<string, string> | null }>(
+          'bikeModelComponents',
+          { type: 'where', field: 'bikeModelId', op: '==', value: selectedModelId },
+        );
+        const keys = snap.docs.flatMap((d) => Object.keys(d.data?.sizeVariants ?? {})).map((k) => frameSizeKey(k)).filter((k): k is string => !!k);
+        if (!cancelled) setFrameSizeOptions(sortFrameSizes(keys));
+      } catch (error) {
+        console.error('Could not load frame sizes for the selected bike:', error);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [selectedModelId]);
   
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -504,9 +529,20 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Frame Size</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., 56cm or Large" {...field} value={field.value ?? ''} />
-                      </FormControl>
+                      {frameSizeOptions.length > 0 ? (
+                        <Select onValueChange={field.onChange} value={field.value || undefined}>
+                          <FormControl>
+                            <SelectTrigger><SelectValue placeholder="Pick your size" /></SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {frameSizeOptions.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <FormControl>
+                          <Input placeholder="e.g., 56cm or Large" {...field} value={field.value ?? ''} />
+                        </FormControl>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}

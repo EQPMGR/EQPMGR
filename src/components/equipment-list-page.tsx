@@ -2,6 +2,7 @@
 
 'use client';
 
+import { pickForFrameSize } from '@/lib/frame-sizes';
 import { useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Activity, Footprints, Bike } from 'lucide-react';
@@ -245,19 +246,10 @@ export function EquipmentListPage() {
                   notes: '',
               };
 
-              let resolvedSize: string | undefined = bikeComponent.size || masterComp.size;
-
-              if (formData.frameSize && !resolvedSize && masterComp.sizeVariants) {
-                  try {
-                      const variants = JSON.parse(masterComp.sizeVariants || '{}');
-                      const frameSizeKey = Object.keys(variants).find(key => key.toLowerCase() === formData.frameSize!.toLowerCase());
-                      if (frameSizeKey) {
-                        resolvedSize = variants[frameSizeKey];
-                      }
-                  } catch (e) {
-                      console.error('Could not parse sizeVariants JSON', masterComp.sizeVariants);
-                  }
-              }
+              // A part that changes with frame size gets the rider's frame size's version
+              // (bike_model_components.size_variants, migration 027); else the bike's size.
+              const resolvedSize: string | undefined =
+                pickForFrameSize(bikeComponent.sizeVariants, formData.frameSize) ?? bikeComponent.size ?? masterComp.size ?? undefined;
 
               if (resolvedSize) {
                 userComponent.size = resolvedSize;

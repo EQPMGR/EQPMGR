@@ -6,6 +6,7 @@ import type { MasterComponent } from '@/lib/types';
 import { createComponentSlug } from '@/lib/master-component-utils';
 import { drivetrainSpeed } from '@/lib/drivetrain';
 import { bikeContext, normalizePartSize, type BikeContext } from '@/lib/part-size';
+import { applyFrameSize } from '@/lib/frame-size-parts';
 import { verifyUserToken } from '@/lib/server-auth';
 import { FEW_PARTS_THRESHOLD, findMissingParts, isBikeType, loadCatalogParts, loadGarageParts, type MissingPart } from '@/lib/incomplete-bikes';
 
@@ -514,4 +515,17 @@ export async function addMissingCatalogPartsAction({
         console.error('[ACTION ERROR] in addMissingCatalogPartsAction:', error);
         return { success: false, message: (error as Error).message || 'Could not add the parts.', added: 0 };
     }
+}
+
+/**
+ * After a rider sets or changes their bike's frame size: parts that change with
+ * frame size (crank, bar, stem, seatpost) get that size's version from the
+ * catalog bike. Sizes the rider typed themselves are left alone.
+ */
+export async function applyFrameSizeAction({ idToken, equipmentId }: { idToken: string; equipmentId: string }): Promise<{ changed: number }> {
+    const supabase = getSupabaseClient();
+    const { uid } = await verifyUserToken(idToken);
+    await assertOwnsEquipment(supabase, equipmentId, uid);
+    const { changed } = await applyFrameSize(supabase, equipmentId);
+    return { changed };
 }

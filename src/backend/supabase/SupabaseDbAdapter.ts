@@ -443,7 +443,7 @@ export class SupabaseDbAdapter implements IDatabase {
       'id','brand','model','model_year','type','frame_size','image_url','slug','created_by','created_at','updated_at'
     ],
     bike_model_components: [
-      'id','bike_model_id','master_component_id','component_name','system','position','size','chainring1','chainring2','chainring3','created_at','updated_at'
+      'id','bike_model_id','master_component_id','component_name','system','position','size','size_variants','chainring1','chainring2','chainring3','created_at','updated_at'
     ],
     import_text_feedback: [
       'id','user_id','bike_model_id','equipment_id','source','raw_text','parsed_output','final_output','created_at','updated_at'

@@ -61,6 +61,7 @@ import { CockpitIcon } from '@/components/icons/cockpit-icon';
 import { AddWheelsetDialog } from '@/components/add-wheelset-dialog';
 import { InsuranceQuoteButton } from '@/components/insurance-quote-button';
 import { IncompleteBikeNotice } from '@/components/incomplete-bike-notice';
+import { applyFrameSizeAction } from './actions';
 
 function ComponentIcon({ componentName, className }: { componentName: string, className?: string }) {
     const name = componentName.toLowerCase();
@@ -215,6 +216,16 @@ export default function EquipmentDetailPage() {
 
     const database = await getDb();
     await database.updateDoc('equipment', equipment.id, data);
+
+    // A new frame size: parts that change with it (crank, bar, stem, seatpost) follow.
+    if (data.frameSize !== undefined && data.frameSize !== equipment.frameSize) {
+      try {
+        const { changed } = await applyFrameSizeAction({ idToken: await user.getIdToken(), equipmentId: equipment.id });
+        if (changed) toast({ title: 'Parts updated', description: `${changed} part${changed === 1 ? '' : 's'} now match frame size ${data.frameSize}.` });
+      } catch (error) {
+        console.error('Could not apply the frame size to parts:', error);
+      }
+    }
 
     // After successful update, re-fetch the data to ensure UI is in sync
     await fetchEquipment(user.uid);
