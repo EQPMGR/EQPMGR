@@ -423,6 +423,9 @@ export function AddEquipmentDialog({ onAddEquipment, preselect }: AddEquipmentDi
                         <Link href="/add-bike-model"><FilePlus className="mr-2 h-4 w-4" /> Type it in myself</Link>
                     </Button>
                 </div>
+                <p className="text-sm text-center text-muted-foreground">
+                    Bought it from another EQPMGR rider? <Link href="/transfer" className="underline">Enter their transfer code</Link> to get the bike with its full record.
+                </p>
                 <Separator />
             </div>
 

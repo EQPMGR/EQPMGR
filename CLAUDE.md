@@ -114,6 +114,12 @@ RLS enforces permissions, not just app code. A write that "does nothing" with no
 
 - Incomplete bikes: `src/lib/incomplete-bikes.ts` compares a garage bike with its catalog model (a part counts as present if it's the same catalog part or the same slot name). Riders see the notice on the bike page (`IncompleteBikeNotice`, actions `getIncompleteBikeAction` / `addMissingCatalogPartsAction`, which re-derive the missing list server-side). Admins see Admin → Incomplete bikes. Thresholds: under 8 parts = incomplete; catalog under 15 = thin.
 
+## Bike transfer (migration 029)
+
+- Seller: `TransferBikeDialog` on the bike page makes a code (`createBikeTransferAction`, `src/app/(app)/transfer/actions.ts`); buyer: `/transfer` (`previewBikeTransferAction`, `acceptBikeTransferAction`). Codes look like `K7QF-9XMB` (`src/lib/bike-transfer.ts`), only the SHA-256 is stored, one open code per bike, 7 days, single use; 10 failed lookups per account per hour, failing closed (`bike_transfer_attempts`). Both tables are service role only.
+- `transfer_bike(transfer_id, buyer)` (service role) does the move in one transaction: equipment and its components change `user_id`; Strava link, fit, purchase price and linked gear are cleared; purchase date = today, condition = used. Maintenance log, replacement events, measurements and distance stay with the bike. Rides and work orders stay with the seller. Refused while the bike has an open work order.
+- Shop access rule (both apps): the `*_select_shop` policies on equipment, components, component_replacement_events and component_measurements require `wo.user_id = equipment.user_id`, so a shop sees a bike only while the rider who booked its work order still owns it.
+
 ## Shop billing (Stripe, built in the shop app)
 
 - Pricing (ROADMAP decision 2026-10-25): C$2 per **Service Ticket**, one per work order, charged when the work order is **created**. Billed monthly for the previous calendar month (Vancouver time). No monthly or setup fee. Promo codes give free tickets (FIRST10 = 10, one code per shop). Riders are always free.

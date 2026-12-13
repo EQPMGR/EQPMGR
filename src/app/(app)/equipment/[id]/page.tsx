@@ -61,6 +61,7 @@ import { CockpitIcon } from '@/components/icons/cockpit-icon';
 import { AddWheelsetDialog } from '@/components/add-wheelset-dialog';
 import { InsuranceQuoteButton } from '@/components/insurance-quote-button';
 import { IncompleteBikeNotice } from '@/components/incomplete-bike-notice';
+import { TransferBikeDialog } from '@/components/transfer-bike-dialog';
 import { applyFrameSizeAction } from './actions';
 
 function ComponentIcon({ componentName, className }: { componentName: string, className?: string }) {
@@ -366,6 +367,7 @@ export default function EquipmentDetailPage() {
                             onUpdateEquipment={handleUpdateEquipment}
                         />
                     </Dialog>
+                    <TransferBikeDialog equipmentId={equipment.id} bikeName={equipment.name} />
                     <AlertDialog>
                         <AlertDialogTrigger asChild>
                             <Button variant="destructive" size="icon">
