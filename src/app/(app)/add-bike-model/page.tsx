@@ -1,6 +1,8 @@
 
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
+import { showSignInToast } from '@/components/sign-in-toast';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useFieldArray } from 'react-hook-form';
@@ -279,7 +281,7 @@ function AddBikeModelFormComponent() {
             setAvailableBrands(brands);
         } catch (error) {
             console.error("Error fetching brands: ", error);
-            toast({ variant: 'destructive', title: "Error", description: (error as Error).message });
+            toast({ variant: 'destructive', title: "Couldn't load brands", description: friendlyError(error, 'Please refresh the page and try again.'), errorDetail: error });
         }
     }, [toast]);
 
@@ -299,7 +301,7 @@ function AddBikeModelFormComponent() {
 
     async function onSubmit(values: AddBikeModelFormValues) {
         if (!user) {
-            toast({ variant: 'destructive', title: 'Not Authenticated', description: 'You must be logged in to save a bike model.' });
+            showSignInToast();
             return;
         }
         const filledCount = new Set(values.components.filter(isFilled).map((c) => c.name)).size;
@@ -335,20 +337,12 @@ function AddBikeModelFormComponent() {
                     form.reset();
                 }
             } else {
-                toast({
-                    variant: 'destructive',
-                    title: 'Save Failed',
-                    description: result.message,
-                });
+                toast({ variant: 'destructive', title: 'Save failed', description: friendlyError(result.message, 'Couldn\'t save the bike model. Please try again.'), errorDetail: result.message });
             }
 
         } catch (error: any) {
             console.error("Failed to save bike model:", error);
-            toast({
-                variant: 'destructive',
-                title: 'Save Failed',
-                description: error.message || 'An unexpected error occurred while saving the bike model.',
-            });
+            toast({ variant: 'destructive', title: 'Save failed', description: friendlyError(error, 'Couldn\'t save the bike model. Please try again.'), errorDetail: error });
         } finally {
             setIsSubmitting(false);
         }

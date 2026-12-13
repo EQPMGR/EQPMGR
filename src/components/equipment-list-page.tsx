@@ -1,6 +1,8 @@
 
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
+import { showSignInToast } from '@/components/sign-in-toast';
 
 import { pickForFrameSize } from '@/lib/frame-sizes';
 import { useState, useEffect, useCallback } from 'react';
@@ -129,11 +131,7 @@ export function EquipmentListPage() {
       if (error.code === 'permission-denied') {
           description = "You don't have permission to view this gear. Please sign out and back in, or contact app@eqpmgr.com."
       }
-      toast({
-        variant: "destructive",
-        title: "Error fetching gear",
-        description: description,
-      });
+      toast({ variant: 'destructive', title: "Couldn't load your gear", description, errorDetail: error });
     } finally {
       setIsLoading(false);
     }
@@ -152,11 +150,7 @@ export function EquipmentListPage() {
     formData: EquipmentFormValues
   ) {
     if (!user) {
-        toast({
-            variant: 'destructive',
-            title: 'Not Authenticated',
-            description: 'You must be logged in to add equipment.'
-        });
+        showSignInToast();
         throw new Error("User not authenticated");
     }
 
@@ -269,11 +263,7 @@ export function EquipmentListPage() {
 
     } catch (error: any) {
         console.error("Failed to add equipment:", error);
-        toast({
-            variant: "destructive",
-            title: "Failed to Add Equipment",
-            description: error?.message || "There was an issue adding the equipment. Please try again.",
-        });
+        toast({ variant: 'destructive', title: "Couldn't add it", description: friendlyError(error, 'Please try again.'), errorDetail: error });
         // Re-throw to be caught by dialog
         throw error;
     }

@@ -1,4 +1,5 @@
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
 
 import { useState } from 'react';
 import { Bike, Loader2, LocateFixed } from 'lucide-react';
@@ -48,7 +49,7 @@ export function LogRideForm({ equipment, onSuccess }: { equipment: Equipment; on
 
   const useMyLocation = () => {
     if (!navigator.geolocation) {
-      toast({ variant: 'destructive', title: 'Location not available', description: 'Set the conditions by hand instead.' });
+      toast({ title: 'Location not available', description: 'Set the conditions by hand instead.' });
       return;
     }
     setIsLocating(true);
@@ -59,7 +60,7 @@ export function LogRideForm({ equipment, onSuccess }: { equipment: Equipment; on
       },
       () => {
         setIsLocating(false);
-        toast({ variant: 'destructive', title: 'Location blocked', description: 'Set the conditions by hand instead.' });
+        toast({ title: 'Location blocked', description: 'Set the conditions by hand instead.' });
       },
       { timeout: 10000 }
     );
@@ -85,7 +86,7 @@ export function LogRideForm({ equipment, onSuccess }: { equipment: Equipment; on
       form.reset({ ...values, startedAt: localNow() });
       onSuccess();
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Could not log ride', description: error.message });
+      toast({ variant: 'destructive', title: "Couldn't log ride", description: friendlyError(error, 'Please try again.'), errorDetail: error });
     } finally {
       setIsSaving(false);
     }

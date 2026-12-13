@@ -1,4 +1,6 @@
 "use client";
+import { friendlyError } from '@/lib/friendly-error';
+import { showSignInToast } from '@/components/sign-in-toast';
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -35,7 +37,7 @@ export default function ImportTextPage() {
 
     async function handleExtract() {
         if (!user) {
-            toast({ variant: 'destructive', title: 'Not signed in', description: 'Please sign in to use this feature.' });
+            showSignInToast();
             return;
         }
 
@@ -64,7 +66,7 @@ export default function ImportTextPage() {
             setImportInfo({ method: responseBody.method, fallbackReason: responseBody.fallbackReason, existingBike: responseBody.existingBike });
         } catch (error: any) {
             console.error('Import extract error:', error);
-            toast({ variant: 'destructive', title: 'Extraction failed', description: error.message || 'Unknown error' });
+            toast({ variant: 'destructive', title: 'Import failed', description: friendlyError(error, 'Couldn\'t read that text. Please try again.'), errorDetail: error });
         } finally {
             setIsExtracting(false);
         }
@@ -81,7 +83,7 @@ export default function ImportTextPage() {
                 router.push(`/add-bike-model${window.location.search.includes('catalog=1') ? '?catalog=1' : ''}`);
             } catch (error) {
                 console.error('Failed to save data to sessionStorage:', error);
-                toast({ variant: 'destructive', title: 'Error', description: 'Could not pass data to the form. Please try again.' });
+                toast({ variant: 'destructive', title: "Couldn't open the form", description: 'Please try again.' });
             }
         }
     };

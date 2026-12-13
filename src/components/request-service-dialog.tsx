@@ -1,6 +1,7 @@
 
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/hooks/use-auth';
@@ -69,7 +70,7 @@ export function RequestServiceDialog({ provider }: RequestServiceDialogProps) {
         }
 
     } catch (error) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch your equipment.' });
+      toast({ variant: 'destructive', title: "Couldn't load your gear", description: 'Please close this and try again.' });
     } finally {
       setIsLoading(false);
     }
@@ -97,11 +98,11 @@ export function RequestServiceDialog({ provider }: RequestServiceDialogProps) {
   
   const handleNextStep = () => {
       if (step === 1 && !selectedEquipmentId) {
-          toast({ variant: 'destructive', title: 'Please select an item.'});
+          toast({ title: 'Please pick a bike or item.' });
           return;
       }
        if (step === 2 && !selectedService) {
-          toast({ variant: 'destructive', title: 'Please select a service.'});
+          toast({ title: 'Please pick a service.' });
           return;
       }
       setStep(prev => prev + 1);
@@ -109,11 +110,11 @@ export function RequestServiceDialog({ provider }: RequestServiceDialogProps) {
 
   const handleSubmit = async () => {
     if (!user || !selectedEquipmentId || !selectedService || !selectedEquipment) {
-        toast({ variant: 'destructive', title: 'Missing Information', description: 'Please ensure all fields are selected.' });
+        toast({ title: 'A few things are missing', description: 'Please fill in every field.' });
         return;
     }
     if (!hasConsented) {
-        toast({ variant: 'destructive', title: 'Consent Required', description: 'You must consent to sharing your data to proceed.' });
+        toast({ title: 'Consent needed', description: 'Please tick the box to share your bike details with the shop.' });
         return;
     }
     setIsSubmitting(true);
@@ -132,7 +133,7 @@ export function RequestServiceDialog({ provider }: RequestServiceDialogProps) {
         toast({ title: 'Success!', description: result.message });
         handleOpenChange(false);
     } else {
-        toast({ variant: 'destructive', title: 'Submission Failed', description: result.message });
+        toast({ variant: 'destructive', title: "Couldn't send the request", description: friendlyError(result.message, 'Please try again.'), errorDetail: result.message });
     }
     
     setIsSubmitting(false);

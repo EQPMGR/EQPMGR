@@ -106,11 +106,7 @@ export function AddShoesDialog({ onAddShoes, allBikes }: AddShoesDialogProps) {
         setShoeModels(shoes);
       } catch (error) {
         console.error("Error fetching shoe models:", error);
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: 'Could not load shoe models from the database.',
-        });
+        toast({ variant: 'destructive', title: "Couldn't load shoe models", description: 'Please close this and try again.' });
       } finally {
         setIsLoadingModels(false);
       }

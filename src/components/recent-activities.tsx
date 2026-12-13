@@ -1,5 +1,7 @@
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
+import { showSignInToast } from '@/components/sign-in-toast';
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -82,7 +84,7 @@ export function RecentActivities({ showTitle = false }: RecentActivitiesProps) {
         }
     } catch (err: any) {
       console.error('[RecentActivities] Error:', err);
-      toast({ variant: 'destructive', title: 'Sync Failed', description: err.message });
+      toast({ variant: 'destructive', title: 'Sync failed', description: friendlyError(err, 'Couldn\'t sync with Strava. Please try again.'), errorDetail: err });
     } finally {
       setIsSyncing(false);
     }
@@ -102,7 +104,7 @@ export function RecentActivities({ showTitle = false }: RecentActivitiesProps) {
   
   const handleStravaConnect = async () => {
     if (!user) {
-      toast({ variant: 'destructive', title: 'Authentication Error', description: 'You must be logged in to connect to Strava.' });
+      showSignInToast();
       return;
     }
     setIsConnecting(true);
@@ -122,7 +124,7 @@ export function RecentActivities({ showTitle = false }: RecentActivitiesProps) {
 
         window.location.href = data.url;
     } catch (error: any) {
-        toast({ variant: 'destructive', title: 'Connection Error', description: error.message });
+        toast({ variant: 'destructive', title: "Couldn't connect to Strava", description: friendlyError(error, 'Please try again.'), errorDetail: error });
     } finally {
         setIsConnecting(false);
     }

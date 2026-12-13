@@ -1,6 +1,7 @@
 
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -127,11 +128,7 @@ export default function ServiceProvidersPage() {
       const fetchedProviders = await getServiceProviders();
       setAllProviders(fetchedProviders);
     } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Failed to load shops',
-        description: error.message,
-      });
+      toast({ variant: 'destructive', title: "Couldn't load shops", description: friendlyError(error, 'Please refresh the page and try again.'), errorDetail: error });
     } finally {
       setIsLoading(false);
     }
@@ -153,7 +150,7 @@ export default function ServiceProvidersPage() {
 
   const handleSetUserLocation = () => {
     if (!navigator.geolocation) {
-      toast({ variant: 'destructive', title: 'Location services are not supported by your browser.' });
+      toast({ title: 'Location not available', description: "Your browser can't share your location." });
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -162,7 +159,7 @@ export default function ServiceProvidersPage() {
         setUserLocation({ lat: latitude, lon: longitude });
       },
       () => {
-        toast({ variant: 'destructive', title: 'Could not get your location. Please ensure location services are enabled.' });
+        toast({ title: "Couldn't get your location", description: 'Check that location is allowed for this site in your browser settings.' });
       }
     );
   };

@@ -3,6 +3,7 @@
 // Inspired by react-hot-toast library
 import * as React from "react"
 import { reportProblem, plainText } from "@/lib/report-problem"
+import { errorText } from "@/lib/friendly-error"
 
 import type {
   ToastActionElement,
@@ -141,14 +142,20 @@ function dispatch(action: Action) {
   })
 }
 
-type Toast = Omit<ToasterToast, "id">
+type Toast = Omit<ToasterToast, "id"> & {
+  /** The original error behind a red message: logged for us, never shown. */
+  errorDetail?: unknown
+  /** A red message for a rider mistake (e.g. wrong password): don't log it. */
+  skipReport?: boolean
+}
 
-function toast({ ...props }: Toast) {
+function toast({ errorDetail, skipReport, ...props }: Toast) {
   const id = genId()
 
   // Every red error message is logged, so we learn what riders run into (Admin → Problems).
-  if (props.variant === "destructive") {
-    reportProblem("error_message", [plainText(props.title), plainText(props.description)].filter(Boolean).join(": "))
+  if (props.variant === "destructive" && !skipReport) {
+    const raw = errorText(errorDetail)
+    reportProblem("error_message", [plainText(props.title), plainText(props.description)].filter(Boolean).join(": "), raw || null)
   }
 
   const update = (props: ToasterToast) =>

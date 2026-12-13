@@ -1,5 +1,6 @@
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -108,11 +109,7 @@ export function AddComponentDialog({
       const filteredOptions = options.filter(c => c.name !== 'Cycling Shoes');
       setAllComponentOptions(filteredOptions);
     } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Error Loading Components',
-        description: error.message,
-      });
+      toast({ variant: 'destructive', title: "Couldn't load parts", description: friendlyError(error, 'Please close this and try again.'), errorDetail: error });
     } finally {
       setIsLoadingOptions(false);
     }
@@ -177,11 +174,7 @@ export function AddComponentDialog({
       onSuccess();
       handleOpenChange(false);
     } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Failed to Add Component',
-        description: error.message,
-      });
+      toast({ variant: 'destructive', title: "Couldn't add the part", description: friendlyError(error, 'Please try again.'), errorDetail: error });
     } finally {
       setIsSaving(false);
     }

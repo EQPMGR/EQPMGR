@@ -1,4 +1,5 @@
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
 
 import { useState } from 'react';
 import { Loader2, Ruler } from 'lucide-react';
@@ -29,18 +30,18 @@ export function ChainStretchCard({
     try {
       parsed = parseChainStretch(stretch);
     } catch (e: any) {
-      toast({ variant: 'destructive', title: 'Check the measurement', description: e.message });
+      toast({ title: 'Check the measurement', description: e.message });
       return;
     }
     if (!parsed) {
-      toast({ variant: 'destructive', title: 'Enter the measured stretch first' });
+      toast({ title: 'Enter the measured stretch first' });
       return;
     }
     setSaving(true);
     const result = await recordChainStretchAction({ idToken: await user.getIdToken(), equipmentId, componentId, ...parsed });
     setSaving(false);
     if (!result.success) {
-      toast({ variant: 'destructive', title: 'Could not save', description: result.message });
+      toast({ variant: 'destructive', title: "Couldn't save", description: friendlyError(result.message, 'Please try again.'), errorDetail: result.message });
       return;
     }
     toast({ title: 'Measurement saved', description: result.message });

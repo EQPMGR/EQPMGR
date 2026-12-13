@@ -1,6 +1,7 @@
 
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
 
 import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -193,7 +194,7 @@ export function EditComponentDialog({
         handleOpenChange(false);
     } catch (error: any) {
         console.error('Update failed:', error);
-        toast({ variant: 'destructive', title: 'Update Failed', description: error.message });
+        toast({ variant: 'destructive', title: 'Update failed', description: friendlyError(error, 'Please try again.'), errorDetail: error });
     } finally {
         setIsSaving(false);
     }

@@ -96,7 +96,7 @@ const combinedComponents = userComponents.reduce<Component[]>((acc, userComp) =>
 
     } catch (error) {
       console.error("Error fetching equipment details: ", error);
-      toast({ variant: "destructive", title: "Error", description: "Could not load equipment details." });
+      toast({ variant: 'destructive', title: "Couldn't load details", description: 'Please refresh the page and try again.' });
     } finally {
       setIsLoading(false);
     }

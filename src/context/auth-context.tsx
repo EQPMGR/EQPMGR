@@ -1,4 +1,6 @@
 'use client';
+import { friendlyError, authMistakeText } from '@/lib/friendly-error';
+import { showSignInToast } from '@/components/sign-in-toast';
 
 import { createContext, useState, useEffect, ReactNode, FC, useCallback, useMemo } from 'react';
 import { getAuth, getDb, getStorage } from '@/backend';
@@ -62,10 +64,14 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const handleAuthError = useCallback((error: any, title: string) => {
     console.error(title, error);
     if (process.env.NODE_ENV !== 'development') {
+      // Rider mistakes (wrong password...) get plain words and aren't logged as problems.
+      const mistake = authMistakeText(error);
       toast({
         variant: 'destructive',
-        title: error.code || title,
-        description: error.message || 'An unexpected error occurred.',
+        title,
+        description: mistake ?? friendlyError(error, 'Please try again.'),
+        errorDetail: error,
+        skipReport: !!mistake,
       });
     }
     throw error;
@@ -226,11 +232,7 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
       const currentUser = auth.getCurrentUser();
 
       if (!currentUser) {
-        toast({
-          variant: 'destructive',
-          title: 'Not Logged In',
-          description: 'You must be logged in to resend a verification email.'
-        });
+        showSignInToast();
         return;
       }
 
@@ -364,7 +366,7 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
     const currentUser = auth.getCurrentUser();
 
     if (!currentUser) {
-      toast({ variant: 'destructive', title: 'Not Authenticated' });
+      showSignInToast();
       return false;
     }
 

@@ -1,5 +1,6 @@
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
@@ -80,7 +81,7 @@ export default function ComponentDetailPage() {
       );
 
       if (!mainComponentDocSnap.exists) {
-          toast({ variant: 'destructive', title: 'Component not found' });
+          toast({ variant: 'destructive', title: 'Part not found' });
           setIsLoading(false);
           return;
       }
@@ -143,7 +144,7 @@ export default function ComponentDetailPage() {
 
     } catch (error) {
       console.error("Error fetching component details: ", error);
-      toast({ variant: "destructive", title: "Error", description: "Could not load component details." });
+      toast({ variant: 'destructive', title: "Couldn't load this part", description: 'Please refresh the page and try again.' });
     } finally {
       setIsLoading(false);
     }
@@ -175,7 +176,7 @@ export default function ComponentDetailPage() {
         toast({ title: "Component Deleted", description: `${component.name} has been removed.` });
         router.push(`/equipment/${params.id}/${params.system}`);
     } catch (error: any) {
-        toast({ variant: "destructive", title: "Deletion Failed", description: error.message });
+        toast({ variant: 'destructive', title: 'Delete failed', description: friendlyError(error, 'Couldn\'t delete this part. Please try again.'), errorDetail: error });
         setIsDeleting(false);
     }
   }

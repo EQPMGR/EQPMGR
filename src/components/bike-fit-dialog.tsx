@@ -1,5 +1,7 @@
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
+import { showSignInToast } from '@/components/sign-in-toast';
 
 import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -105,7 +107,7 @@ export function BikeFitDialog({ children, equipment, onSuccess }: BikeFitDialogP
 
   const onSubmit = async (data: FitFormValues) => {
     if (!user) {
-      toast({ variant: 'destructive', title: 'Not authenticated' });
+      showSignInToast();
       return;
     }
     setIsSaving(true);
@@ -135,7 +137,7 @@ export function BikeFitDialog({ children, equipment, onSuccess }: BikeFitDialogP
       handleOpenChange(false);
     } catch (error: any) {
       console.error("Failed to save bike fit data:", error);
-      toast({ variant: 'destructive', title: 'Save Failed', description: error.message });
+      toast({ variant: 'destructive', title: 'Save failed', description: friendlyError(error, 'Please try again.'), errorDetail: error });
     } finally {
         setIsSaving(false);
     }

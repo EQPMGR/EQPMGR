@@ -1,5 +1,6 @@
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -37,12 +38,7 @@ export function InsuranceQuoteButton() {
 
       router.push('/insurance');
     } catch (err: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Location Error',
-        description: `${errorMessage} Fallback process failed: ${err.message || 'unknown error'}. You can still continue manually at the insurance page.`,
-        duration: 9000,
-      });
+      toast({ title: "Couldn't find your location", description: 'You can still continue on the insurance page.', duration: 9000 });
       router.push('/insurance');
     } finally {
       setIsLoading(false);
@@ -53,11 +49,7 @@ export function InsuranceQuoteButton() {
     setIsLoading(true);
 
     if (!navigator.geolocation) {
-      toast({
-        variant: 'destructive',
-        title: 'Geolocation Not Supported',
-        description: 'Your browser does not support location services.',
-      });
+      toast({ title: 'Location not available', description: "Your browser can't share your location. You can still continue on the insurance page." });
       setIsLoading(false);
       return;
     }
@@ -104,14 +96,14 @@ export function InsuranceQuoteButton() {
         const data = await response.json().catch(() => ({ province: null, warning: 'Unable to parse geocoding response.' }));
         await processGeoResults(data.province, data.warning);
       } catch (error: any) {
-        toast({ variant: 'destructive', title: 'Location Error', description: error.message || 'Unable to resolve province.' });
+        toast({ variant: 'destructive', title: "Couldn't find your province", description: friendlyError(error, 'You can still continue on the insurance page.'), errorDetail: error });
         setIsLoading(false);
       }
     };
 
     const onGeolocationFailure = async (error: GeolocationPositionError | Error) => {
       if ('code' in error && error.code === error.PERMISSION_DENIED) {
-        toast({ variant: 'destructive', title: 'Location Permission Denied', description: 'Location access is blocked. You can continue the insurance application manually.' });
+        toast({ title: 'Location blocked', description: 'You can still continue on the insurance page.' });
         router.push('/insurance?brokerInterest=1');
         setIsLoading(false);
         return;

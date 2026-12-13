@@ -45,11 +45,7 @@ export function CameraCapture({ onCapture, children }: CameraCaptureProps) {
     } catch (error) {
       console.error('Error accessing camera:', error);
       setHasCameraPermission(false);
-      toast({
-        variant: 'destructive',
-        title: 'Camera Access Denied',
-        description: 'Please enable camera permissions in your browser settings.',
-      });
+      toast({ title: 'Camera blocked', description: 'Please allow camera access for this site in your browser settings.' });
     }
   };
 

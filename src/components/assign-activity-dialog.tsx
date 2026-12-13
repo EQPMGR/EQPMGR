@@ -1,5 +1,7 @@
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
+import { showSignInToast } from '@/components/sign-in-toast';
 
 import { useState } from 'react';
 import { assignStravaActivityToAction, type StravaActivity } from '@/app/(app)/settings/apps/actions';
@@ -38,11 +40,11 @@ export function AssignActivityDialog({ activity, bikes, children, onAssigned }: 
 
   const handleAssign = async () => {
     if (!selectedBikeId) {
-        toast({ variant: 'destructive', title: 'No bike selected', description: 'Please choose a bike to assign this activity to.' });
+        toast({ title: 'No bike selected', description: 'Please choose a bike for this ride.' });
         return;
     }
     if (!user) {
-        toast({ variant: 'destructive', title: 'Authentication Error', description: 'You are not logged in.' });
+        showSignInToast();
         return;
     }
 
@@ -67,11 +69,7 @@ export function AssignActivityDialog({ activity, bikes, children, onAssigned }: 
         }
 
     } catch(error: any) {
-        toast({
-            variant: 'destructive',
-            title: 'Assignment Failed',
-            description: error.message || 'An unexpected error occurred.'
-        });
+        toast({ variant: 'destructive', title: 'Assignment failed', description: friendlyError(error, 'Please try again.'), errorDetail: error });
     } finally {
         setIsSubmitting(false);
     }

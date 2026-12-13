@@ -1,6 +1,8 @@
 
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
+import { showSignInToast } from '@/components/sign-in-toast';
 
 import { useState, useEffect, useMemo } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -113,7 +115,7 @@ export function ReplaceComponentDialog({
           setAllComponentOptions(options);
         } catch (error: any) {
             const description = 'Could not load components.';
-            toast({ variant: 'destructive', title: 'Error', description });
+            toast({ variant: 'destructive', title: "Couldn't load parts", description });
         } finally {
           setIsLoadingOptions(false);
         }
@@ -165,7 +167,7 @@ export function ReplaceComponentDialog({
 
   const callServerAction = async (data: FormValues) => {
       if (!user) {
-        toast({ variant: 'destructive', title: 'Error', description: 'User not found.' });
+        showSignInToast();
         return;
       }
       setIsSaving(true);
@@ -191,7 +193,7 @@ export function ReplaceComponentDialog({
         handleOpenChange(false);
       } catch (error: any) {
         console.error('Replacement failed:', error);
-        toast({ variant: 'destructive', title: 'Replacement Failed', description: error.message, duration: 9000 });
+        toast({ variant: 'destructive', title: 'Replacement failed', description: friendlyError(error, 'Couldn\'t replace the part. Please try again.'), errorDetail: error, duration: 9000 });
       } finally {
         setIsSaving(false);
       }

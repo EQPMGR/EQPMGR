@@ -1,4 +1,5 @@
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Loader2, X } from 'lucide-react';
@@ -99,7 +100,7 @@ export function IncompleteBikeNotice({ equipmentId, onPartsAdded }: { equipmentI
       });
       toast(result.success
         ? { title: 'Parts added', description: result.message }
-        : { variant: 'destructive', title: 'Could not add parts', description: result.message });
+        : { variant: 'destructive', title: "Couldn't add parts", description: friendlyError(result.message, 'Please try again.'), errorDetail: result.message });
       if (result.success) {
         setOpen(false);
         onPartsAdded();

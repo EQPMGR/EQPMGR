@@ -194,7 +194,7 @@ export default function EquipmentDetailPage() {
       }
     } catch (error) {
       console.error("Error fetching equipment details: ", error);
-      toast({ variant: "destructive", title: "Error", description: "Could not load equipment details." });
+      toast({ variant: 'destructive', title: "Couldn't load details", description: 'Please refresh the page and try again.' });
     } finally {
       setIsLoading(false);
     }
@@ -210,7 +210,7 @@ export default function EquipmentDetailPage() {
   
   const handleUpdateEquipment = async (data: Partial<Equipment>) => {
     if (!user || !equipment) {
-      toast({ variant: "destructive", title: "Error", description: "Could not update equipment." });
+      toast({ variant: 'destructive', title: "Couldn't save changes", description: 'Please try again.' });
       return;
     }
 
@@ -233,7 +233,7 @@ export default function EquipmentDetailPage() {
 
   const handleDeleteEquipment = async () => {
     if (!user || !equipment) {
-      toast({ variant: "destructive", title: "Error", description: "Could not delete equipment." });
+      toast({ variant: 'destructive', title: "Couldn't delete", description: 'Please try again.' });
       return;
     }
 

@@ -1,5 +1,7 @@
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
+import { showSignInToast } from '@/components/sign-in-toast';
 
 import { useState, useEffect, useMemo } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -111,7 +113,7 @@ export function AddWheelsetDialog({
                 const components = await fetchAllMasterComponents();
                 setMasterComponents(components);
             } catch (e: any) {
-                toast({ variant: 'destructive', title: 'Error loading components', description: e.message });
+                toast({ variant: 'destructive', title: "Couldn't load parts", description: friendlyError(e, 'Please close this and try again.'), errorDetail: e });
             } finally {
                 setIsLoading(false);
             }
@@ -177,7 +179,7 @@ export function AddWheelsetDialog({
 
   const onSubmit = async (data: WheelsetFormValues) => {
     if (!user) {
-      toast({ variant: 'destructive', title: 'Not authenticated.' });
+      showSignInToast();
       return;
     }
     setIsSaving(true);
@@ -206,11 +208,7 @@ export function AddWheelsetDialog({
       onSuccess();
       handleOpenChange(false);
     } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Failed to Add Wheelset',
-        description: error.message,
-      });
+      toast({ variant: 'destructive', title: "Couldn't add the wheelset", description: friendlyError(error, 'Please try again.'), errorDetail: error });
     } finally {
       setIsSaving(false);
     }

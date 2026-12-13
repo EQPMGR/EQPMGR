@@ -1,5 +1,6 @@
 
 'use client';
+import { friendlyError } from '@/lib/friendly-error';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -135,18 +136,10 @@ export default function InsurancePage() {
                     window.localStorage.removeItem('insuranceFormState');
                 }
             } else {
-                toast({
-                    variant: 'destructive',
-                    title: 'Submission Failed',
-                    description: result.message,
-                });
+                toast({ variant: 'destructive', title: "Couldn't send your request", description: friendlyError(result.message, 'Please try again.'), errorDetail: result.message });
             }
         } catch (error: any) {
-             toast({
-                variant: 'destructive',
-                title: 'An Error Occurred',
-                description: error.message,
-            });
+             toast({ variant: 'destructive', title: "Couldn't send your request", description: friendlyError(error, 'Please try again.'), errorDetail: error });
         } finally {
             setIsSubmitting(false);
         }

@@ -134,11 +134,7 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
         setBikeBrands(brands);
       } catch (error) {
         console.error('Error fetching bike models:', error);
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: 'Could not load bike models from the database.',
-        });
+        toast({ variant: 'destructive', title: "Couldn't load bike models", description: 'Please close this and try again.' });
       } finally {
         setIsLoadingModels(false);
       }
@@ -171,11 +167,7 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
         })));
       } catch (error) {
         console.error('Error fetching bike models for brand:', error);
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: 'Could not load bike models for the selected brand.',
-        });
+        toast({ variant: 'destructive', title: "Couldn't load bike models", description: 'Please pick the brand again.' });
       } finally {
         setIsLoadingModels(false);
       }

@@ -161,11 +161,7 @@ export function EditEquipmentDialog({ equipment, allBikes, onUpdateEquipment, on
         onOpenChange?.(false);
     } catch (error) {
         console.error("Error updating equipment:", error);
-        toast({
-            variant: "destructive",
-            title: "Failed to Update Equipment",
-            description: "There was an issue updating the equipment. Please try again.",
-        });
+        toast({ variant: 'destructive', title: "Couldn't save changes", description: 'Please try again.' });
     } finally {
         setIsSubmitting(false);
     }
