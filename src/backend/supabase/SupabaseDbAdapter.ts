@@ -458,7 +458,6 @@ export class SupabaseDbAdapter implements IDatabase {
       'id','user_id','user_name','user_phone','user_email','service_provider_id','service_provider_auth_uid','provider_name','equipment_id','equipment_name','equipment_brand','equipment_model','service_type','status','notes','fit_data','created_at','updated_at','user_consent'
     ],
     counters: ['id','count','updated_at'],
-    ignored_duplicates: ['id','ignored','ignored_at'],
     _health_check: ['id','last_checked']
   };
 

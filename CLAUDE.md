@@ -161,7 +161,7 @@ RLS enforces permissions, not just app code. A write that "does nothing" with no
 
 ## Admin access
 
-- `src/lib/admin-access.ts` has a single-email allowlist. `src/app/(app)/admin/layout.tsx` and `src/app/debug/layout.tsx` gate the UI with `AdminAccessGate`.
+- `src/lib/admin-access.ts` has a single-email allowlist. `src/app/(app)/admin/layout.tsx` gates the UI with `AdminAccessGate`.
 - That gate is client-side only. The server enforces access through `src/lib/server-auth.ts`:
   - Route handlers: `requireUser(request)` (bearer token, 401) or `requireAdmin(request)` (also allowlist, 403).
   - Server actions: `verifyUserToken(idToken)` or `verifyAdminToken(idToken)`, which throw. The client passes `await user.getIdToken()` from `useAuth()`.

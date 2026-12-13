@@ -3,7 +3,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { ArrowUpRight, SearchCheck, FileInput, Building, Trash2, Database, BarChart3, ListChecks } from 'lucide-react';
+import { ArrowUpRight, FileInput, BarChart3, ListChecks } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 import { StravaWebhookCard } from '@/components/strava-webhook-card';
@@ -19,21 +19,6 @@ export default function AdminPage() {
                 <CardDescription>Tools to manage the application database and content.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4">
-                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                         <div>
-                            <CardTitle className="text-base font-semibold">Database Seeders</CardTitle>
-                            <CardDescription className="text-sm">
-                                Populate master component databases (Shimano, SRAM, headsets, etc.)
-                            </CardDescription>
-                        </div>
-                        <Button asChild size="sm" variant="outline">
-                            <Link href="/admin/seeders">
-                                <Database className="h-4 w-4 mr-2" /> Seed
-                            </Link>
-                        </Button>
-                    </CardHeader>
-                </Card>
                  <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                          <div>
@@ -107,51 +92,6 @@ export default function AdminPage() {
                         <Button asChild size="sm" variant="outline">
                             <Link href="/admin/import-feedback">
                                 <BarChart3 className="h-4 w-4 mr-2" /> Review
-                            </Link>
-                        </Button>
-                    </CardHeader>
-                </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                         <div>
-                            <CardTitle className="text-base font-semibold">Add Service Provider</CardTitle>
-                            <CardDescription className="text-sm">
-                                Onboard a new service provider or partner.
-                            </CardDescription>
-                        </div>
-                        <Button asChild size="sm" variant="outline">
-                            <Link href="/admin/add-service-provider">
-                                <Building className="h-4 w-4 mr-2" /> Add Provider
-                            </Link>
-                        </Button>
-                    </CardHeader>
-                </Card>
-                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                         <div>
-                            <CardTitle className="text-base font-semibold">Data Quality Tools</CardTitle>
-                            <CardDescription className="text-sm">
-                                Find and reconcile potential duplicate components.
-                            </CardDescription>
-                        </div>
-                        <Button asChild size="sm" variant="outline">
-                            <Link href="/admin/find-duplicates">
-                                <SearchCheck className="h-4 w-4 mr-2" /> Review Duplicates
-                            </Link>
-                        </Button>
-                    </CardHeader>
-                </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                         <div>
-                            <CardTitle className="text-base font-semibold">Database Cleanup</CardTitle>
-                            <CardDescription className="text-sm">
-                                Run scripts to clean up or migrate data.
-                            </CardDescription>
-                        </div>
-                        <Button asChild size="sm" variant="outline">
-                            <Link href="/admin/data-cleanup">
-                                <Trash2 className="h-4 w-4 mr-2" /> Data Tools
                             </Link>
                         </Button>
                     </CardHeader>
