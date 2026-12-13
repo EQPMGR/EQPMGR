@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { AuthProvider } from '@/context/auth-context';
 import { ServiceWorkerRegister } from '@/components/service-worker-register';
+import { ProblemListener } from '@/components/problem-listener';
 
 
 export const metadata: Metadata = {
@@ -32,6 +33,7 @@ export default function RootLayout({
         </AuthProvider>
         <Toaster />
         <ServiceWorkerRegister />
+        <ProblemListener />
       </body>
     </html>
   );

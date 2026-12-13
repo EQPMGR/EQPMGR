@@ -140,6 +140,13 @@ RLS enforces permissions, not just app code. A write that "does nothing" with no
 - `sendLead` escapes everything a rider typed and sets reply-to to the rider's email. Each lead is logged in `lead_submissions` (migration 022) with a limit of 3 per rider per form per 24 h, failing closed.
 - Pay is per **closed** policy, not per lead (decision 2026-11-12): C$25 per bike policy, C$10 per accident policy, reported by the agent. `lead_submissions` still counts leads sent, so the close rate can be shown to agents in other regions.
 
+## Problem log
+
+- Riders' crashes, script errors and every red error message (destructive toast) are logged in `app_problems` (migration 028, service role only), shown on Admin → Problems (`/admin/problems`, data from `GET /api/admin/problems`, admin only), grouped by message with riders affected. It also lists bike imports that found fewer than 5 parts. Rows older than 90 days are deleted when that page loads.
+- Browser side: `reportProblem()` in `src/lib/report-problem.ts`, called from `toast()` in `src/hooks/use-toast.ts` (destructive variant), `src/app/error.tsx` / `global-error.tsx` (friendly crash pages) and `src/components/problem-listener.tsx` (uncaught errors; extension noise skipped). It never throws, sends a message at most once a minute and 20 per page load, and is off on localhost unless `window.__reportProblemsLocally = true`.
+- `POST /api/problems` accepts signed-in and signed-out reports, always answers 204, and caps them: 30 per account per hour, 300 signed-out per hour, 3,000 per day site-wide, failing closed. Page paths are stored without query strings, ids replaced by `:id`. Don't log what riders typed.
+- The shop app can log to the same table later with `app = 'shop'`.
+
 ## Backups
 
 - `.github/workflows/db-backup.yml` makes a nightly `supabase db dump` (roles, schema, data), encrypted with GPG. It's kept 30 days as a GitHub Actions artifact (approved by Sage 2026-10-26). It needs the repository secrets `SUPABASE_DB_URL` (session pooler) and `BACKUP_PASSPHRASE`. Restore steps: `docs/RESTORE.md`.

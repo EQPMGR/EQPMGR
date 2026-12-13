@@ -2,6 +2,7 @@
 
 // Inspired by react-hot-toast library
 import * as React from "react"
+import { reportProblem, plainText } from "@/lib/report-problem"
 
 import type {
   ToastActionElement,
@@ -144,6 +145,11 @@ type Toast = Omit<ToasterToast, "id">
 
 function toast({ ...props }: Toast) {
   const id = genId()
+
+  // Every red error message is logged, so we learn what riders run into (Admin → Problems).
+  if (props.variant === "destructive") {
+    reportProblem("error_message", [plainText(props.title), plainText(props.description)].filter(Boolean).join(": "))
+  }
 
   const update = (props: ToasterToast) =>
     dispatch({

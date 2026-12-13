@@ -3,7 +3,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { ArrowUpRight, FileInput, BarChart3, ListChecks } from 'lucide-react';
+import { ArrowUpRight, FileInput, BarChart3, ListChecks, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 import { StravaWebhookCard } from '@/components/strava-webhook-card';
@@ -51,6 +51,21 @@ export default function AdminPage() {
                 </Card>
                  <ShopApprovalsCard />
                  <StravaWebhookCard />
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <div>
+                            <CardTitle className="text-base font-semibold">Problems</CardTitle>
+                            <CardDescription className="text-sm">
+                                Crashes and error messages riders hit, recorded automatically.
+                            </CardDescription>
+                        </div>
+                        <Button asChild size="sm" variant="outline">
+                            <Link href="/admin/problems">
+                                <AlertTriangle className="h-4 w-4 mr-2" /> View
+                            </Link>
+                        </Button>
+                    </CardHeader>
+                </Card>
                  <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                          <div>
