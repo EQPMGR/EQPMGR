@@ -1,6 +1,7 @@
 
 
 'use client';
+import { CatalogBikeMatches } from '@/components/catalog-bike-matches';
 import { friendlyError } from '@/lib/friendly-error';
 import { showSignInToast } from '@/components/sign-in-toast';
 
@@ -272,6 +273,7 @@ function AddBikeModelFormComponent() {
     const frontMechType = form.watch('frontMech');
     const wheelsetSetup = form.watch('wheelsetSetup');
     const bikeType = form.watch('type');
+    const [watchedBrand, watchedModel, watchedYear] = form.watch(['brand', 'model', 'modelYear']);
     
     const showIntegratedBrakeLevers = DROP_BAR_BIKE_TYPES.includes(bikeType as any) && bikeType !== 'TT/Triathlon';
 
@@ -336,6 +338,10 @@ function AddBikeModelFormComponent() {
                 } else {
                     form.reset();
                 }
+            } else if (result.existingBike) {
+                // Not a failure: the bike is already in the catalog. The box under the model name offers to add it.
+                toast({ title: 'Already in the catalog', description: result.message });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
                 toast({ variant: 'destructive', title: 'Save failed', description: friendlyError(result.message, 'Couldn\'t save the bike model. Please try again.'), errorDetail: result.message });
             }
@@ -427,6 +433,7 @@ function AddBikeModelFormComponent() {
                                 <FormField control={form.control} name="model" render={({ field }) => (<FormItem><FormLabel>Model</FormLabel><FormControl><Input placeholder="e.g., Tarmac SL7" {...field} /></FormControl><FormMessage /></FormItem>)} />
                                 <FormField control={form.control} name="modelYear" render={({ field }) => (<FormItem><FormLabel>Model Year</FormLabel><FormControl><Input type="number" placeholder="e.g., 2023" {...field} /></FormControl><FormMessage /></FormItem>)} />
                              </div>
+                             <CatalogBikeMatches brand={watchedBrand} model={watchedModel} modelYear={watchedYear} catalogMode={catalogOnly} />
                              <FormField control={form.control} name="isEbike" render={({ field }) => (<FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"><div className="space-y-0.5"><FormLabel>E-Bike</FormLabel><FormDescription>Does this model have a motor and battery?</FormDescription></div><FormControl><Switch checked={field.value} onCheckedChange={field.onChange}/></FormControl></FormItem>)}/>
                         </div>
                         

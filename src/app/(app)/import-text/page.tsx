@@ -1,8 +1,9 @@
 "use client";
+import { CatalogBikeMatches } from '@/components/catalog-bike-matches';
 import { friendlyError } from '@/lib/friendly-error';
 import { showSignInToast } from '@/components/sign-in-toast';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Sparkles, Send, AlertTriangle, CheckCircle2, PlusCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -27,13 +28,15 @@ export default function ImportTextPage() {
     const { toast } = useToast();
     const { user } = useAuth();
 
+    const [catalogMode, setCatalogMode] = useState(false);
+    useEffect(() => { setCatalogMode(new URLSearchParams(window.location.search).get('catalog') === '1'); }, []);
     const [brand, setBrand] = useState('');
     const [model, setModel] = useState('');
     const [year, setYear] = useState('');
     const [textContent, setTextContent] = useState('');
     const [isExtracting, setIsExtracting] = useState(false);
     const [structuredResult, setStructuredResult] = useState<any | null>(null);
-    const [importInfo, setImportInfo] = useState<{ method: 'ai' | 'parser'; fallbackReason: string | null; existingBike: any } | null>(null);
+    const [importInfo, setImportInfo] = useState<{ method: 'ai' | 'parser'; fallbackReason: string | null; catalogMode: boolean } | null>(null);
 
     async function handleExtract() {
         if (!user) {
@@ -63,7 +66,7 @@ export default function ImportTextPage() {
 
             const responseBody = await resp.json();
             setStructuredResult(responseBody.result || null);
-            setImportInfo({ method: responseBody.method, fallbackReason: responseBody.fallbackReason, existingBike: responseBody.existingBike });
+            setImportInfo({ method: responseBody.method, fallbackReason: responseBody.fallbackReason, catalogMode });
         } catch (error: any) {
             console.error('Import extract error:', error);
             toast({ variant: 'destructive', title: 'Import failed', description: friendlyError(error, 'Couldn\'t read that text. Please try again.'), errorDetail: error });
@@ -140,6 +143,7 @@ export default function ImportTextPage() {
                     <p className="text-sm text-muted-foreground">
                         Optional. Fill these in if the spec list doesn&apos;t say the brand, model or year.
                     </p>
+                    {!structuredResult && <CatalogBikeMatches brand={brand} model={model} modelYear={year} catalogMode={catalogMode} />}
                     <Label htmlFor="textContent">Spec list</Label>
                     <div className="flex flex-col gap-2">
                         <Textarea
@@ -191,19 +195,14 @@ const CONFIDENCE_STYLE: Record<string, 'default' | 'secondary' | 'destructive' |
 };
 
 /** What was read from the page, before it goes into the form. */
-function ImportReview({ result, info }: { result: any; info: { method: 'ai' | 'parser'; fallbackReason: string | null; existingBike: any } }) {
+function ImportReview({ result, info }: { result: any; info: { method: 'ai' | 'parser'; fallbackReason: string | null; catalogMode: boolean } }) {
     const parts: any[] = result.components || [];
     const matched = parts.filter((p) => p.catalogMatch).length;
     const uncertain = parts.filter((p) => p.confidence === 'low' || p.confidence === 'medium').length;
 
     return (
         <div className="space-y-4 border-t pt-4">
-            {info.existingBike && (
-                <div className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">
-                    <strong>{info.existingBike.brand} {info.existingBike.model}{info.existingBike.model_year ? ` (${info.existingBike.model_year})` : ''}</strong>{' '}
-                    is already in the bike catalog. Add it from <Link href="/equipment" className="underline">My Equipment → Add Equipment</Link> instead of creating a duplicate.
-                </div>
-            )}
+            <CatalogBikeMatches brand={result.brand} model={result.model} modelYear={result.modelYear} catalogMode={info.catalogMode} />
             {info.method === 'parser' && (
                 <div className="rounded-md border p-3 text-sm text-muted-foreground">
                     <AlertTriangle className="mr-1 inline h-4 w-4" />

@@ -24,6 +24,16 @@ export function EquipmentListPage() {
   const [data, setData] = useState<Equipment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+  // "Add it to my garage" from the catalog box (/equipment?addBike=<id>&brand=<brand>) opens Add Bike with that bike picked.
+  const [preselectBike, setPreselectBike] = useState<{ brand: string; bikeModelId: string } | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const bikeModelId = q.get('addBike'), brand = q.get('brand');
+    if (bikeModelId && brand) {
+      setPreselectBike({ brand, bikeModelId });
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
 
@@ -319,7 +329,7 @@ export function EquipmentListPage() {
             <Activity className="mr-2 h-4 w-4" />
             Sync Activity
           </Button>
-          <AddEquipmentDialog onAddEquipment={handleAddEquipment} />
+          <AddEquipmentDialog onAddEquipment={handleAddEquipment} preselect={preselectBike} />
         </div>
       </div>
       {data.length > 0 ? (

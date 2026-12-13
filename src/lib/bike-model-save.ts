@@ -6,6 +6,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AddBikeModelFormValues } from '@/app/(app)/add-bike-model/page';
 import type { MasterComponent } from '@/lib/types';
+import { DuplicateBikeError } from '@/lib/catalog-bike-lookup';
 import { createComponentSlug, getCanonicalComponentKey, isSameCatalogPart } from '@/lib/master-component-utils';
 import { matchCatalogParts } from '@/lib/catalog-match';
 import { BIKE_TYPES } from '@/lib/constants';
@@ -138,10 +139,14 @@ export async function saveBikeModel(
     supabase: SupabaseClient,
     { uid, values, addToGarage }: { uid: string; values: AddBikeModelFormValues; addToGarage: boolean }
 ): Promise<SaveBikeModelResult> {
-        if (!addToGarage) {
-            const { data: existing, error } = await supabase.from('bike_models').select('id').eq('slug', createBikeModelSlug(values)).maybeSingle();
-            if (error) throw error;
-            if (existing) throw new Error(`${values.brand} ${values.model} (${values.modelYear}) is already in the catalog.`);
+        // Refuse a bike that's already in the catalog before writing anything.
+        // (The database would refuse the duplicate anyway, but only after the
+        // new catalog parts were written, leaving them attached to no bike.)
+        const { data: existing, error: existingError } = await supabase
+            .from('bike_models').select('id, brand, model, model_year').eq('slug', createBikeModelSlug(values)).maybeSingle();
+        if (existingError) throw existingError;
+        if (existing) {
+            throw new DuplicateBikeError({ id: existing.id, brand: existing.brand, model: existing.model, modelYear: existing.model_year ?? null, parts: 0, exact: true });
         }
 
         const bikeModelId = generateId();

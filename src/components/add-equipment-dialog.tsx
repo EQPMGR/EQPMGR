@@ -81,9 +81,11 @@ interface BikeModelOption {
 
 interface AddEquipmentDialogProps {
   onAddEquipment: (equipment: EquipmentFormValues) => Promise<void>;
+  /** Open straight away with this catalog bike picked (from "Add it to my garage"). */
+  preselect?: { brand: string; bikeModelId: string } | null;
 }
 
-export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) {
+export function AddEquipmentDialog({ onAddEquipment, preselect }: AddEquipmentDialogProps) {
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isMobile = useIsMobile();
@@ -208,6 +210,13 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
     return () => { cancelled = true; };
   }, [selectedModelId]);
   
+
+  useEffect(() => {
+    if (!preselect) return;
+    setOpen(true);
+    form.setValue('brand', preselect.brand);
+    form.setValue('bikeIdentifier', preselect.bikeModelId);
+  }, [preselect, form]);
 
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);

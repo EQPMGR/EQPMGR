@@ -72,7 +72,8 @@ export async function POST(request: Request) {
   const durationMs = Date.now() - started;
   const bike = extraction.bike;
 
-  // Catalog matches for each part, and is this bike already in the catalog?
+  // Catalog matches for each part. (Whether the bike itself is already in the
+  // catalog is checked on the page, as the rider types: CatalogBikeMatches.)
   const parts = bike.components.map((c) => ({ ...toFormComponent(c), confidence: c.confidence, sourceText: c.sourceText }));
   let matches: Awaited<ReturnType<typeof matchCatalogParts>> = parts.map(() => null);
   try {
@@ -81,13 +82,6 @@ export async function POST(request: Request) {
     console.error('[bike-import] catalog matching failed', error);
   }
 
-  let existingBike: { id: string; brand: string; model: string; model_year: number | null } | null = null;
-  if (bike.brand && bike.model) {
-    let q = supabase.from('bike_models').select('id, brand, model, model_year').ilike('brand', bike.brand).ilike('model', bike.model);
-    if (bike.modelYear) q = q.eq('model_year', bike.modelYear);
-    const { data } = await q.limit(1).maybeSingle();
-    existingBike = data ?? null;
-  }
 
   await supabase.from('bike_imports').update({
     method: extraction.method,
@@ -116,5 +110,5 @@ export async function POST(request: Request) {
     })),
   };
 
-  return NextResponse.json({ result, method: extraction.method, fallbackReason: extraction.fallbackReason ?? null, existingBike });
+  return NextResponse.json({ result, method: extraction.method, fallbackReason: extraction.fallbackReason ?? null });
 }

@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { verifyAdminToken, verifyUserToken } from '@/lib/server-auth';
 import type { AddBikeModelFormValues } from './page';
 import { saveBikeModel } from '@/lib/bike-model-save';
+import { DuplicateBikeError, type CatalogBikeHit } from '@/lib/catalog-bike-lookup';
 
 function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -27,7 +28,7 @@ export async function saveBikeModelAction({
     values: AddBikeModelFormValues;
     /** Admins only: add to the shared catalog without adding the bike to their garage. */
     catalogOnly?: boolean;
-}): Promise<{ success: boolean; message: string; equipmentId?: string | null }> {
+}): Promise<{ success: boolean; message: string; equipmentId?: string | null; existingBike?: CatalogBikeHit }> {
 
     try {
         const { uid } = catalogOnly ? await verifyAdminToken(idToken) : await verifyUserToken(idToken);
@@ -43,6 +44,9 @@ export async function saveBikeModelAction({
         };
     } catch (error: any) {
         console.error("Failed to save bike model via server action:", error);
+        if (error instanceof DuplicateBikeError) {
+            return { success: false, message: error.message, existingBike: error.existing };
+        }
         return {
             success: false,
             message: error.message || 'An unexpected error occurred while saving the bike model.'
