@@ -5,7 +5,7 @@ import { showSignInToast } from '@/components/sign-in-toast';
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, Sparkles, Send, AlertTriangle, CheckCircle2, PlusCircle } from 'lucide-react';
+import { Loader2, Sparkles, Send, AlertTriangle, CheckCircle2, PlusCircle, Link as LinkIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -34,22 +34,27 @@ export default function ImportTextPage() {
     const [model, setModel] = useState('');
     const [year, setYear] = useState('');
     const [textContent, setTextContent] = useState('');
+    const [link, setLink] = useState('');
+    const [linkProblem, setLinkProblem] = useState<string | null>(null);
+    const [source, setSource] = useState<'link' | 'text'>('text');
     const [isExtracting, setIsExtracting] = useState(false);
     const [structuredResult, setStructuredResult] = useState<any | null>(null);
     const [importInfo, setImportInfo] = useState<{ method: 'ai' | 'parser'; fallbackReason: string | null; catalogMode: boolean } | null>(null);
 
-    async function handleExtract() {
+    async function handleExtract(from: 'link' | 'text') {
         if (!user) {
             showSignInToast();
             return;
         }
 
         setIsExtracting(true);
+        setSource(from);
+        setLinkProblem(null);
 
         try {
             const idToken = await user.getIdToken(true);
             const requestBody = {
-                text: textContent,
+                ...(from === 'link' ? { url: link.trim() } : { text: textContent }),
                 brand: brand || undefined,
                 model: model || undefined,
                 year: year ? Number(year) : undefined,
@@ -61,6 +66,11 @@ export default function ImportTextPage() {
             });
             if (!resp.ok) {
                 const err = await resp.json().catch(() => ({}));
+                // A link we can't read isn't an app failure: say so beside the link box.
+                if (err.code === 'bad_link' || err.code === 'link_unreadable') {
+                    setLinkProblem(err.error);
+                    return;
+                }
                 throw new Error(err.error || 'Failed to extract text');
             }
 
@@ -79,7 +89,7 @@ export default function ImportTextPage() {
         if (structuredResult) {
             try {
                 const dataToStore = {
-                    rawText: textContent,
+                    rawText: source === 'link' ? `Read from ${link.trim()}` : textContent,
                     aiOutput: structuredResult,
                 };
                 sessionStorage.setItem('importedBikeData', JSON.stringify(dataToStore));
@@ -100,8 +110,7 @@ export default function ImportTextPage() {
                 </CardDescription>
                 <ol className="list-decimal space-y-1 pl-5 pt-2 text-sm text-muted-foreground">
                     <li>Open your bike&apos;s page on the maker&apos;s website (search for the brand, model and year).</li>
-                    <li>Find the <strong>Specifications</strong> or <strong>Specs</strong> section and select the whole list of parts, from the frame down to the pedals or saddle. Copy it.</li>
-                    <li>Paste it in the big box below and press <strong>Read parts list</strong>.</li>
+                    <li>Copy the page&apos;s link, paste it below and press <strong>Read this page</strong>.</li>
                     <li>Check what we found, then press <strong>Review and save</strong>.</li>
                 </ol>
             </CardHeader>
@@ -141,10 +150,37 @@ export default function ImportTextPage() {
                         </div>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                        Optional. Fill these in if the spec list doesn&apos;t say the brand, model or year.
+                        Optional. Fill these in if the page doesn&apos;t say the brand, model or year.
                     </p>
                     {!structuredResult && <CatalogBikeMatches brand={brand} model={model} modelYear={year} catalogMode={catalogMode} />}
-                    <Label htmlFor="textContent">Spec list</Label>
+                    <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (link.trim() && !isExtracting) handleExtract('link'); }}>
+                        <Label htmlFor="link">Link to your bike&apos;s page</Label>
+                        <div className="flex flex-col gap-2 sm:flex-row">
+                            <Input
+                                id="link"
+                                inputMode="url"
+                                autoCapitalize="none"
+                                autoCorrect="off"
+                                placeholder="e.g. https://www.norco.com/bikes/..."
+                                value={link}
+                                onChange={(e) => { setLink(e.target.value); setLinkProblem(null); }}
+                                disabled={isExtracting}
+                            />
+                            <Button type="submit" disabled={!link.trim() || isExtracting} className="shrink-0">
+                                {isExtracting && source === 'link' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LinkIcon className="mr-2 h-4 w-4" />}
+                                Read this page
+                            </Button>
+                        </div>
+                        {linkProblem && (
+                            <p role="alert" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">{linkProblem}</p>
+                        )}
+                    </form>
+                    <div className="pt-4">
+                        <Label htmlFor="textContent">Or paste the spec list</Label>
+                        <p className="text-sm text-muted-foreground">
+                            If the link doesn&apos;t work, find the <strong>Specifications</strong> section on the page, copy the whole list of parts and paste it here.
+                        </p>
+                    </div>
                     <div className="flex flex-col gap-2">
                         <Textarea
                             id="textContent"
@@ -152,12 +188,12 @@ export default function ImportTextPage() {
                             value={textContent}
                             onChange={(e) => setTextContent(e.target.value)}
                             disabled={isExtracting}
-                            rows={15}
+                            rows={8}
                         />
                         <div className="flex flex-wrap items-center gap-2">
-                            <Button onClick={handleExtract} disabled={!textContent || isExtracting} className="self-start">
-                                {isExtracting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                                <span className="ml-2">{structuredResult ? 'Read it again' : 'Read parts list'}</span>
+                            <Button variant="outline" onClick={() => handleExtract('text')} disabled={!textContent.trim() || isExtracting} className="self-start">
+                                {isExtracting && source === 'text' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                                <span className="ml-2">{structuredResult && source === 'text' ? 'Read it again' : 'Read parts list'}</span>
                             </Button>
                         </div>
                         <p className="text-sm text-muted-foreground max-w-2xl">
@@ -222,8 +258,8 @@ function ImportReview({ result, info }: { result: any; info: { method: 'ai' | 'p
             </div>
             {parts.length < 10 && (
                 <div className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">
-                    Only {parts.length} {parts.length === 1 ? 'part' : 'parts'} found. Most bikes list 20 or more. Did the copy include the whole spec list?
-                    If not, copy it again from the maker&apos;s page, paste it over the old text and press <strong>Read it again</strong>.
+                    Only {parts.length} {parts.length === 1 ? 'part' : 'parts'} found. Most bikes list 20 or more. Is the whole spec list there?
+                    If not, copy the list from the maker&apos;s page, paste it in the spec list box above and read it again.
                 </div>
             )}
             {result.warnings?.length > 0 && (

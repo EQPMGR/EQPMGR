@@ -421,7 +421,7 @@ function AddBikeModelFormComponent() {
                         <CardDescription>
                             Fill in the bike&apos;s details, then open each section below (Frameset, Drivetrain, Brakes…) and fill in as many parts as you can.
                             We track wear only on parts you add, so the more you fill in, the better your maintenance reminders.
-                            {!catalogOnly && !importFeedback && <> Have the maker&apos;s spec list? <Link href="/import-text" className="underline">Paste it instead</Link> and we&apos;ll fill in the parts for you.</>}
+                            {!catalogOnly && !importFeedback && <> Have a link to the maker&apos;s page, or its spec list? <Link href="/import-text" className="underline">Paste it instead</Link> and we&apos;ll fill in the parts for you.</>}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">

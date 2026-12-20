@@ -414,10 +414,10 @@ export function AddEquipmentDialog({ onAddEquipment, preselect }: AddEquipmentDi
             <div className="pt-4 space-y-2">
                 <Separator />
                 <p className="text-sm text-center font-medium">Can&apos;t find your bike?</p>
-                <p className="text-sm text-center text-muted-foreground">Copy the spec list from the maker&apos;s website and paste it in. We&apos;ll fill in the parts for you.</p>
+                <p className="text-sm text-center text-muted-foreground">Paste the link to its page on the maker&apos;s website. We&apos;ll fill in the parts for you.</p>
                 <div className="flex flex-col gap-2 sm:flex-row">
                     <Button type="button" className="w-full" asChild>
-                        <Link href="/import-text"><FileInput className="mr-2 h-4 w-4" /> Paste the spec list</Link>
+                        <Link href="/import-text"><FileInput className="mr-2 h-4 w-4" /> Paste a link or spec list</Link>
                     </Button>
                      <Button type="button" variant="outline" className="w-full" asChild>
                         <Link href="/add-bike-model"><FilePlus className="mr-2 h-4 w-4" /> Type it in myself</Link>
