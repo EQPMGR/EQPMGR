@@ -12,6 +12,9 @@ export interface AuthUser {
   getIdToken: () => Promise<string>;
 }
 
+/** Sign-in services besides email. */
+export type SocialProvider = 'google' | 'apple';
+
 export interface AuthCredential {
   email: string;
   password: string;
@@ -39,6 +42,16 @@ export interface IAuthProvider {
    * Create a new user with email and password
    */
   createUserWithEmailAndPassword(email: string, password: string, options?: { termsVersion?: string }): Promise<AuthUser>;
+
+  /**
+   * Which sign-in services are switched on in Supabase.
+   */
+  getSocialProviders(): Promise<SocialProvider[]>;
+
+  /**
+   * Leave for Google or Apple; the rider comes back to /login signed in.
+   */
+  signInWithProvider(provider: SocialProvider): Promise<void>;
 
   /**
    * Email a password-reset link that comes back to /reset-password on this site.

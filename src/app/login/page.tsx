@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { SocialSignIn } from '@/components/social-sign-in';
 import { rememberReturnPath, safeReturnPath, takeReturnPath } from '@/lib/return-path';
 import { PRIVACY_URL, TERMS_URL, TERMS_VERSION } from '@/lib/terms';
 
@@ -29,6 +30,17 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [deleted, setDeleted] = useState(false);
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    if (query.get('deleted')) setDeleted(true);
+    // Google or Apple sent them back without signing in.
+    const failed = query.get('error') || hash.get('error');
+    if (failed === 'access_denied') setNotice('Sign-in was cancelled. You can try again or use your email.');
+    else if (failed) setError("That sign-in didn't work. Please try again, or use your email.");
+  }, []);
 
   // Go on only once the app has finished loading the signed-in profile. Going
   // straight after sign-in raced it: the dashboard still saw nobody logged in and
@@ -97,10 +109,17 @@ export default function LoginPage() {
           )}
           {notice && (
             <Alert className="mb-4">
-              <AlertTitle>Check your email</AlertTitle>
+              <AlertTitle>{mode === 'reset' ? 'Check your email' : 'Not signed in'}</AlertTitle>
               <AlertDescription>{notice}</AlertDescription>
             </Alert>
           )}
+          {deleted && (
+            <Alert className="mb-4">
+              <AlertTitle>Your account is deleted</AlertTitle>
+              <AlertDescription>Your account and everything in it are gone. Thanks for riding with us.</AlertDescription>
+            </Alert>
+          )}
+          {mode !== 'reset' && <SocialSignIn onError={setError} />}
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'reset' && (
               <p className="text-sm text-muted-foreground">

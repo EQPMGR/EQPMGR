@@ -2,7 +2,7 @@
 
 Equipment manager for cyclists: bikes and accessories, their components, wear estimates, maintenance and work orders, and Strava activity sync. Next.js 15 (App Router) + TypeScript + Supabase (Postgres + RLS), Tailwind, Radix UI.
 
-The codebase was originally built on Firebase and migrated to Supabase; all Firebase/Google code and config was removed on 2026-10-17. Some APIs (the `SupabaseDbAdapter` with `getDoc`/`setDoc`/subcollection paths) still mimic the old document-database style. Supabase is the source of truth. Don't add Google/Firebase services back.
+The codebase was originally built on Firebase and migrated to Supabase; all Firebase/Google code and config was removed on 2026-10-17. Some APIs (the `SupabaseDbAdapter` with `getDoc`/`setDoc`/subcollection paths) still mimic the old document-database style. Supabase is the source of truth. Don't add Google/Firebase services back. (One exception, asked for by Sage 2026-12-29: "Continue with Google" sign-in, which goes through Supabase Auth and adds no Google code or billing.)
 
 ## Working with Sage (the owner)
 
@@ -195,6 +195,9 @@ RLS enforces permissions, not just app code. A write that "does nothing" with no
 - Rider sign-up requires ticking the Terms of Service and Privacy Policy (eqpmgr.com/terms, /privacy). `src/lib/terms.ts` holds the URLs and `TERMS_VERSION`; sign-up stores `terms_version` and `terms_accepted_at` in the user's Supabase metadata. Bump the version when either page changes.
 - "Forgot password?" in both apps sends a Supabase reset email back to `/reset-password` on the same site (rider: through the auth adapter's `sendPasswordResetEmail` / `updatePassword`; shop: `auth` from `@/lib/supabase`). Supabase only returns people to sites on Authentication → URL Configuration → Redirect URLs (both live apps are listed; localhost isn't).
 - Shop app login state (`src/providers/auth-provider.tsx` in the shop repo): a shop counts as set up when its `service_providers` row has a name and city. Don't use `app_users.onboarding_complete` for that: the row is shared with the rider app.
+
+- Google and Apple sign-in (2026-12-29): `SocialSignIn` (`src/components/social-sign-in.tsx`) on `/login`. A button shows only when its provider is switched on in Supabase (read from the public `/auth/v1/settings`), so switching one on needs no deploy. Riders come back to `/login`, which must be on the Redirect URLs list. Terms acceptance for these accounts is recorded by `/api/provision` on first sign-in. Supabase joins a Google/Apple login to an existing account with the same confirmed email.
+- Delete account (2026-12-29): Settings → Profile → `DeleteAccountCard` → `deleteMyAccountAction` → `src/lib/delete-account.ts`. Deleting the `app_users` row removes everything else through `on delete cascade`, then the login goes. **Any new table holding rider data must reference `app_users(id) on delete cascade`** (or `set null` for shared data), or it will be left behind or block deletion. Refused for shop logins, the admin, and riders whose bike is at a shop (`BIKE_AT_SHOP`).
 
 ## Bike fit data
 

@@ -6,6 +6,7 @@ import { z } from "zod"
 import { CalendarIcon, Loader2 } from "lucide-react"
 import React from "react"
 
+import { DeleteAccountCard } from "@/components/delete-account-card"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -525,6 +526,7 @@ export default function ProfilePage() {
           </div>
         </form>
       </Form>
+      <DeleteAccountCard />
     </>
   )
 }
