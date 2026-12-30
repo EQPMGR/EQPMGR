@@ -3,7 +3,7 @@
  * Implements IAuthProvider interface using Supabase Auth
  */
 
-import type { IAuthProvider, AuthUser, UserUpdateProfile } from '../interfaces';
+import type { IAuthProvider, AuthUser, SocialProvider, UserUpdateProfile } from '../interfaces';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { createClient } from '@supabase/supabase-js';
 import { getServerConfig } from './config';
@@ -192,6 +192,25 @@ export class SupabaseAuthAdapter implements IAuthProvider {
     }
 
     return toAuthUser(data.user);
+  }
+
+  async getSocialProviders(): Promise<SocialProvider[]> {
+    // Supabase's public list of enabled sign-in methods.
+    const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '' },
+    });
+    if (!res.ok) return [];
+    const { external } = await res.json();
+    return (['apple', 'google'] as const).filter((p) => external?.[p] === true);
+  }
+
+  async signInWithProvider(provider: SocialProvider): Promise<void> {
+    // /login must be on Supabase's Redirect URLs list, like /reset-password.
+    const { error } = await this.supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: new URL('/login', window.location.origin).toString() },
+    });
+    if (error) throw new Error(error.message);
   }
 
   async sendPasswordResetEmail(email: string): Promise<void> {

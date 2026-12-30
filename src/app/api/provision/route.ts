@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { TERMS_VERSION } from '@/lib/terms';
 
 /**
  * Server-side provisioning endpoint (server runtime only)
@@ -55,6 +56,16 @@ export async function POST(request: Request) {
       const userDisplayName = user.user_metadata?.full_name ?? user.user_metadata?.name ?? null;
 
       const emailVerified = !!user.email_confirmed_at;
+
+      // Google and Apple sign-ups accept the Terms by continuing (the line under
+      // the buttons). Email sign-ups record it themselves when they tick the box.
+      if (user.app_metadata?.provider !== 'email' && !user.user_metadata?.terms_version) {
+        const { error: termsErr } = await supabaseAdmin.auth.admin.updateUserById(uid, {
+          user_metadata: { ...user.user_metadata, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() },
+        });
+        if (termsErr) console.error('/api/provision could not record Terms acceptance', termsErr);
+      }
+
       const { data: rpcData, error: rpcErr } = await supabaseAdmin.rpc('admin_upsert_app_user', {
         p_auth_user_id: uid,
         p_email: userEmail,
